@@ -1,0 +1,8 @@
+slam_toolbox:
+  ros__parameters:
+    scan_topic: /scan
+    odom_frame: odom
+    map_frame: map
+    base_frame: base_link
+    mode: mapping
+    use_sim_time: false
