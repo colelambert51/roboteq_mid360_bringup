@@ -9,28 +9,18 @@ def clamp(x, lo, hi):
     return lo if x < lo else hi if x > hi else x
 
 class RoboteqBase(Node):
-    """
-    Two Roboteq SDC2160 over USB:
-      Left controller: CH1=LF, CH2=LR
-      Right controller: CH1=RF, CH2=RR
-
-    Subscribes:
-      /cmd_vel (geometry_msgs/Twist)
-    """
-
     def __init__(self):
         super().__init__('roboteq_base')
 
-        # ---- Params ----
         self.declare_parameter('left_port', '/dev/roboteq_left')
         self.declare_parameter('right_port', '/dev/roboteq_right')
         self.declare_parameter('baud', 115200)
 
-        self.declare_parameter('max_cmd', 800)      # scale [-1..1] → [-max_cmd..max_cmd]
+        self.declare_parameter('max_cmd', 800)     
         self.declare_parameter('deadzone', 0.05)
-        self.declare_parameter('timeout_s', 0.5)    # stop if cmd_vel stale
+        self.declare_parameter('timeout_s', 0.5)  
 
-        self.declare_parameter('max_v_mps', 1.0)    # normalization for cmd_vel
+        self.declare_parameter('max_v_mps', 1.0)  
         self.declare_parameter('max_w_rps', 1.5)
 
         self.left_channels = (1, 2)
@@ -54,7 +44,7 @@ class RoboteqBase(Node):
         self.tgt_right = 0
 
         self.sub = self.create_subscription(Twist, '/cmd_vel', self.on_cmd_vel, 10)
-        self.timer = self.create_timer(0.02, self.on_timer)  # 50 Hz send
+        self.timer = self.create_timer(0.02, self.on_timer)  
 
         self.get_logger().info(f"RoboteqBase running. L={left_port} R={right_port}")
 
