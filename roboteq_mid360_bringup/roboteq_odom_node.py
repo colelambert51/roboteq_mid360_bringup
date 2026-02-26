@@ -15,29 +15,16 @@ def clamp(x, lo, hi):
 
 
 class RoboteqOdom(Node):
-    """
-    Reads encoder counters from two Roboteq SDC2160 controllers (USB serial)
-    and publishes /odom plus TF (odom -> base_link).
-
-    Assumes:
-      Left controller channels:  1=LF, 2=LR
-      Right controller channels: 1=RF, 2=RR
-
-    Uses Roboteq runtime query:
-      ?C <ch>  -> reply contains "C=<value>"
-    """
-
     def __init__(self):
         super().__init__('roboteq_odom')
 
-        # ---- Parameters ----
         self.declare_parameter('left_port', '/dev/ttyACM0')
         self.declare_parameter('right_port', '/dev/ttyACM1')
         self.declare_parameter('baud', 115200)
 
-        self.declare_parameter('wheel_diameter_m', 0.12)   # 12 cm
-        self.declare_parameter('track_width_m', 0.60)      # MUST set correctly
-        self.declare_parameter('counts_per_wheel_rev', 131000.0)  # initial guess
+        self.declare_parameter('wheel_diameter_m', 0.12)  
+        self.declare_parameter('track_width_m', 0.60)   
+        self.declare_parameter('counts_per_wheel_rev', 131000.0)  
 
         self.declare_parameter('rate_hz', 50.0)
         self.declare_parameter('base_frame', 'base_link')
@@ -120,11 +107,11 @@ class RoboteqOdom(Node):
             self.prev_left = left_cnt
             self.prev_right = right_cnt
 
-            # counts -> wheel revolutions
+            # counts yo wheel revolutions
             revL = dL_counts / self.counts_per_wheel_rev
             revR = dR_counts / self.counts_per_wheel_rev
 
-            # wheel revolutions -> meters
+            # wheel revolutions to meters
             circ = 2.0 * math.pi * self.wheel_radius
             dL = revL * circ
             dR = revR * circ
@@ -159,7 +146,7 @@ class RoboteqOdom(Node):
 
             self.odom_pub.publish(odom)
 
-            # TF odom->base_link
+            # TF odom to base_link
             tfm = TransformStamped()
             tfm.header.stamp = odom.header.stamp
             tfm.header.frame_id = self.odom_frame
